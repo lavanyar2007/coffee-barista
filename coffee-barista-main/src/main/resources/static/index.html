@@ -1,0 +1,1854 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café Aura | Coffee Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brown: #382419;
+            --brown-light: #67432e;
+            --caramel: #bd8750;
+            --cream: #faf5ed;
+            --white: #fffdf9;
+            --muted: #927d6c;
+            --border: #eadfce;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--brown);
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: var(--brown);
+            color: white;
+            padding: 28px 18px;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            margin: 0 10px 8px;
+        }
+
+        .logo span {
+            color: #d5a46e;
+        }
+
+        .tagline {
+            color: #c6ad96;
+            font-size: 12px;
+            margin: 0 10px 35px;
+        }
+
+        .menu-label {
+            color: #ad9782;
+            font-size: 11px;
+            margin: 24px 10px 12px;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            color: #e6d8ca;
+            background: transparent;
+            border-radius: 10px;
+            text-align: left;
+            transition: .25s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #65432e;
+            color: #fff;
+        }
+
+        .nav-item span {
+            font-size: 18px;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 245px;
+            width: calc(100% - 245px);
+            padding: 28px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .topbar h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 9px 15px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .avatar {
+            background: #e7c9a6;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        /* COMMON */
+
+        .page {
+            display: none;
+            animation: fadeIn .35s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #382419, #795035);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .welcome h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(28px, 4vw, 40px);
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #e5d2bd;
+            line-height: 1.7;
+        }
+
+        .welcome .coffee-art {
+            font-size: 100px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-12px) rotate(5deg); }
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 9px;
+            background: var(--caramel);
+            color: white;
+            font-weight: 700;
+            margin-top: 18px;
+            transition: .25s;
+        }
+
+        .btn:hover {
+            background: #a66e3c;
+            transform: translateY(-2px);
+        }
+
+        .btn.secondary {
+            background: #eee1d1;
+            color: var(--brown);
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            margin: 32px 0 18px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .stat-card .icon {
+            font-size: 25px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+            margin: 10px 0 4px;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* COFFEE CARDS */
+
+        .coffee-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .coffee-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: .3s;
+        }
+
+        .coffee-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px #38241912;
+        }
+
+        .coffee-image {
+            height: 150px;
+            background: linear-gradient(135deg, #e8d3b8, #b88960);
+            display: grid;
+            place-items: center;
+            font-size: 65px;
+        }
+
+        .coffee-info {
+            padding: 17px;
+        }
+
+        .coffee-info p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        /* FORM */
+
+        .form-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 25px;
+            max-width: 750px;
+        }
+
+        .form-card h2 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 8px;
+        }
+
+        .form-card > p {
+            color: var(--muted);
+            margin-bottom: 22px;
+        }
+
+        .form-group {
+            margin: 19px 0;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fffdf9;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--caramel);
+        }
+
+        .result {
+            background: #f6eadb;
+            border-left: 4px solid var(--caramel);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 22px;
+            display: none;
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+
+        .result h3 {
+            margin-bottom: 10px;
+        }
+
+        .history-item {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 17px;
+            border-radius: 12px;
+            margin-bottom: 13px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .small-btn {
+            padding: 8px 12px;
+            border-radius: 7px;
+            background: #eee1d1;
+            color: var(--brown);
+            margin: 3px;
+        }
+
+        .danger {
+            background: #f7e3df;
+            color: #963e30;
+        }
+
+        .empty {
+            color: var(--muted);
+            background: white;
+            border: 1px dashed var(--border);
+            padding: 35px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        @media(max-width: 950px) {
+            .sidebar { width: 205px; }
+            .main { margin-left: 205px; width: calc(100% - 205px); padding: 22px; }
+            .coffee-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 15px;
+            }
+
+            .sidebar .tagline, .menu-label { display: none; }
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+                margin-top: 12px;
+            }
+            .nav-item {
+                white-space: nowrap;
+                width: auto;
+                padding: 10px;
+                font-size: 12px;
+            }
+            .layout { display: block; }
+            .main { margin: 0; width: 100%; padding: 20px 15px; }
+            .stats { grid-template-columns: 1fr; }
+            .coffee-grid { grid-template-columns: 1fr; }
+            .welcome .coffee-art { font-size: 60px; }
+            .topbar h2 { font-size: 21px; }
+        }
+
+/* PROFESSIONAL MENU, FAVOURITES AND HISTORY */
+
+.coffee-grid {
+    align-items: stretch;
+}
+
+.coffee-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 18px;
+    box-shadow: 0 4px 14px rgba(56,36,25,.04);
+}
+.coffee-image {
+    height: 175px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.coffee-image span {
+    transition: transform .4s ease;
+}
+
+.coffee-card:hover .coffee-image span {
+    transform: scale(1.18) rotate(-5deg);
+}
+
+.coffee-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.coffee-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+}
+
+.coffee-info p {
+    min-height: 42px;
+}
+
+.menu-favorite {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    background: rgba(255,253,249,.95);
+    color: #76563d;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 10px #38241920;
+    transition: .25s;
+}
+
+.menu-favorite:hover {
+    transform: scale(1.12);
+}
+
+.menu-favorite.selected {
+    color: #bd5148;
+}
+
+.collection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+}
+
+.collection-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+}
+
+.collection-header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.collection-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .25s;
+}
+
+.clear-btn {
+    background: #f8e9e5;
+    color: #a4473d;
+}
+
+.clear-btn:hover {
+    background: #f1d5cf;
+    transform: translateY(-2px);
+}
+
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.collection-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 19px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+    animation: cardAppear .4s ease both;
+    transition: .25s;
+}
+
+.collection-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 24px #38241912;
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.collection-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.collection-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.collection-description {
+    color: #765f4e;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.collection-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.collection-tag {
+    background: #f5ebdf;
+    color: #795438;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.collection-footer {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid #f0e8dd;
+    padding-top: 13px;
+    margin-top: auto;
+}
+
+.collection-footer button {
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #f3eadf;
+    color: #533a29;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.collection-footer button:hover {
+    background: #e9d6c0;
+}
+
+.collection-footer .delete-action {
+    background: #f8e9e5;
+    color: #a4473d;
+}
+
+.collection-footer .delete-action:hover {
+    background: #f1d5cf;
+}
+
+.empty-state {
+    background: white;
+    border: 1px dashed #d9c6b1;
+    border-radius: 16px;
+    padding: 55px 20px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.empty-state .empty-icon {
+    font-size: 42px;
+    margin-bottom: 13px;
+}
+
+.empty-state h3 {
+    font-family: 'Playfair Display', serif;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media(max-width: 800px) {
+    .collection-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .collection-header {
+        align-items: flex-start;
+    }
+
+    .collection-actions {
+        width: 100%;
+    }
+
+    .collection-actions button {
+        flex: 1;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">☕ Café <span>Aura</span></div>
+        <div class="tagline">Your personal coffee space</div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <nav>
+            <button class="nav-item active" data-page="dashboard">🏠 Dashboard</button>
+            <button class="nav-item" data-page="menu">☕ Coffee Menu</button>
+            <button class="nav-item" data-page="barista">✨ AI Barista</button>
+            <button class="nav-item" data-page="favorites">❤️ Favourites</button>
+            <button class="nav-item" data-page="history">📜 History</button>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <h2 id="pageTitle">Dashboard</h2>
+            <div class="profile">
+                <div class="avatar">👤</div>
+                <strong>Coffee Lover</strong>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="dashboard">
+
+            <div class="welcome">
+                <div>
+                    <h1>Your perfect coffee<br>starts here.</h1>
+                    <p>Discover your favourite coffee and let AI<br>create something special for you.</p>
+                    <button class="btn" onclick="showPage('barista')">
+                        Create My Coffee →
+                    </button>
+                </div>
+                <div class="coffee-art">☕</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="icon">☕</div>
+                    <h2>Explore</h2>
+                    <p>Discover coffee varieties</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">❤️</div>
+                    <h2 id="favoriteCount">0</h2>
+                    <p>Saved favourites</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">✨</div>
+                    <h2>AI</h2>
+                    <p>Your personal Barista</p>
+                </div>
+            </div>
+
+            <h2 class="section-title">Explore Categories</h2>
+
+            <div class="coffee-grid">
+                <div class="coffee-card">
+                    <div class="coffee-image">☕</div>
+                    <div class="coffee-info">
+                        <h3>Hot Coffee</h3>
+                        <p>Warm and comforting coffee choices.</p>
+                        <button class="btn" onclick="showPage('menu')">Explore</button>
+                    </div>
+                </div>
+
+                <div class="coffee-card">
+                    <div class="coffee-image">🧋</div>
+                    <div class="coffee-info">
+                        <h3>Cold Coffee</h3>
+                        <p>Refreshing and chilled coffee choices.</p>
+                        <button class="btn" onclick="showPage('menu')">Explore</button>
+                    </div>
+                </div>
+
+                <div class="coffee-card">
+                    <div class="coffee-image">🍫</div>
+                    <div class="coffee-info">
+                        <h3>Special Coffee</h3>
+                        <p>Unique flavours for special moments.</p>
+                        <button class="btn" onclick="showPage('barista')">Create</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COFFEE MENU -->
+
+        <section class="page" id="menu">
+
+            <div class="collection-header">
+                <div>
+                    <h2>Our Coffee Collection ☕</h2>
+                    <p>Discover your favourite flavours and save the ones you love.</p>
+                </div>
+            </div>
+
+            <div class="coffee-grid" id="menuGrid">
+
+                <div class="coffee-card">
+                    <div class="coffee-image">
+                        <span>☕</span>
+                        <button class="menu-favorite" data-menu-id="1"
+                                onclick="toggleMenuFavorite(1)" aria-label="Add Cappuccino to favourites">♡</button>
+                    </div>
+                    <div class="coffee-info">
+                        <h3>Classic Cappuccino</h3>
+                        <p>Espresso, steamed milk and creamy foam.</p>
+                        <span class="collection-tag">Hot Coffee</span>
+                    </div>
+                </div>
+
+                <div class="coffee-card">
+                    <div class="coffee-image">
+                        <span>🥛</span>
+                        <button class="menu-favorite" data-menu-id="2"
+                                onclick="toggleMenuFavorite(2)" aria-label="Add Caramel Latte to favourites">♡</button>
+                    </div>
+                    <div class="coffee-info">
+                        <h3>Caramel Latte</h3>
+                        <p>Smooth milk coffee with a rich caramel flavour.</p>
+                        <span class="collection-tag">Special Coffee</span>
+                    </div>
+                </div>
+
+                <div class="coffee-card">
+                    <div class="coffee-image">
+                        <span>🧊</span>
+                        <button class="menu-favorite" data-menu-id="3"
+                                onclick="toggleMenuFavorite(3)" aria-label="Add Iced Coffee to favourites">♡</button>
+                    </div>
+                    <div class="coffee-info">
+                        <h3>Iced Coffee</h3>
+                        <p>Chilled coffee for refreshing moments.</p>
+                        <span class="collection-tag">Cold Coffee</span>
+                    </div>
+                </div>
+
+                <div class="coffee-card">
+                    <div class="coffee-image">
+                        <span>🍫</span>
+                        <button class="menu-favorite" data-menu-id="4"
+                                onclick="toggleMenuFavorite(4)" aria-label="Add Mocha to favourites">♡</button>
+                    </div>
+                    <div class="coffee-info">
+                        <h3>Chocolate Mocha</h3>
+                        <p>A delicious combination of espresso and chocolate.</p>
+                        <span class="collection-tag">Special Coffee</span>
+                    </div>
+                </div>
+
+                <div class="coffee-card">
+                    <div class="coffee-image">
+                        <span>☕</span>
+                        <button class="menu-favorite" data-menu-id="5"
+                                onclick="toggleMenuFavorite(5)" aria-label="Add Americano to favourites">♡</button>
+                    </div>
+                    <div class="coffee-info">
+                        <h3>Americano</h3>
+                        <p>Rich espresso diluted with hot water.</p>
+                        <span class="collection-tag">Hot Coffee</span>
+                    </div>
+                </div>
+
+                <div class="coffee-card">
+                    <div class="coffee-image">
+                        <span>🍦</span>
+                        <button class="menu-favorite" data-menu-id="6"
+                                onclick="toggleMenuFavorite(6)" aria-label="Add Vanilla Frappe to favourites">♡</button>
+                    </div>
+                    <div class="coffee-info">
+                        <h3>Vanilla Frappe</h3>
+                        <p>Cold blended coffee with creamy vanilla flavour.</p>
+                        <span class="collection-tag">Cold Coffee</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- AI BARISTA -->
+        <section class="page" id="barista">
+            <div class="form-card">
+                <h2>✨ Meet Your AI Barista</h2>
+                <p>Choose your preferences and let AI prepare a personalised coffee recommendation.</p>
+
+                <form id="coffeeForm">
+
+                    <div class="form-group">
+                        <label>Your Mood</label>
+                        <select name="mood" required>
+                            <option value="Happy">Happy 😊</option>
+                            <option value="Relaxed">Relaxed 😌</option>
+                            <option value="Tired">Tired 😴</option>
+                            <option value="Stressed">Stressed 😓</option>
+                            <option value="Energetic">Energetic ⚡</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Temperature</label>
+                        <select name="temperature" required>
+                            <option value="Hot">Hot</option>
+                            <option value="Cold">Cold</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sweetness</label>
+                        <select name="sweetness" required>
+                            <option value="No sugar">No sugar</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Milk Preference</label>
+                        <select name="milk" required>
+                            <option value="Regular milk">Regular milk</option>
+                            <option value="Skimmed milk">Skimmed milk</option>
+                            <option value="Oat milk">Oat milk</option>
+                            <option value="Almond milk">Almond milk</option>
+                            <option value="No milk">No milk</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Caffeine Preference</label>
+                        <select name="caffeine" required>
+                            <option value="Regular">Regular</option>
+                            <option value="Strong">Strong</option>
+                            <option value="Low caffeine">Low caffeine</option>
+                            <option value="Decaf">Decaf</option>
+                        </select>
+                    </div>
+
+                    <button class="btn" type="submit" id="brewButton">
+                        ✨ Brew My Perfect Coffee
+                    </button>
+                </form>
+
+                <div class="result" id="result">
+                    <h3>☕ Your Personalised Coffee</h3>
+                    <div id="recommendationText"></div>
+                    <button class="btn secondary" id="favoriteButton" onclick="toggleCurrentFavorite()">
+                        ♡ Add to Favourites
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- FAVOURITES -->
+        <section class="page" id="favorites">
+
+            <div class="collection-header">
+                <div>
+                    <h2>❤️ My Favourites</h2>
+                    <p>Your saved menu coffees and personalised AI recommendations.</p>
+                </div>
+
+                <div class="collection-actions">
+                    <button class="action-btn clear-btn"
+                            onclick="clearAllFavorites()">
+                        Clear All Favourites
+                    </button>
+                </div>
+            </div>
+
+            <h3 class="section-title">Saved Menu Coffees</h3>
+            <div class="collection-grid" id="menuFavoritesList"></div>
+
+            <h3 class="section-title">AI Coffee Favourites</h3>
+            <div class="collection-grid" id="favoritesList"></div>
+
+        </section>
+
+        <!-- HISTORY -->
+        <section class="page" id="history">
+
+            <div class="collection-header">
+                <div>
+                    <h2>📜 Recommendation History</h2>
+                    <p>View and manage your previously generated coffee recommendations.</p>
+                </div>
+
+                <div class="collection-actions">
+                    <button class="action-btn clear-btn"
+                            onclick="clearHistory()">
+                        Clear History
+                    </button>
+                </div>
+            </div>
+
+            <div class="collection-grid" id="historyList"></div>
+
+        </section>
+
+
+    </main>
+</div>
+
+<script>
+    let currentCoffee = null;
+
+    // ==========================================
+    // 1. MENU COFFEE DATA
+    // ==========================================
+
+    const menuCoffees = [
+        {
+            id: 1,
+            name: "Classic Cappuccino",
+            description: "Espresso, steamed milk and creamy foam.",
+            category: "Hot Coffee",
+            icon: "☕"
+        },
+        {
+            id: 2,
+            name: "Caramel Latte",
+            description: "Smooth milk coffee with a rich caramel flavour.",
+            category: "Special Coffee",
+            icon: "🥛"
+        },
+        {
+            id: 3,
+            name: "Iced Coffee",
+            description: "Chilled coffee for refreshing moments.",
+            category: "Cold Coffee",
+            icon: "🧊"
+        },
+        {
+            id: 4,
+            name: "Chocolate Mocha",
+            description: "A delicious combination of espresso and chocolate.",
+            category: "Special Coffee",
+            icon: "🍫"
+        },
+        {
+            id: 5,
+            name: "Americano",
+            description: "Rich espresso diluted with hot water.",
+            category: "Hot Coffee",
+            icon: "☕"
+        },
+        {
+            id: 6,
+            name: "Vanilla Frappe",
+            description: "Cold blended coffee with creamy vanilla flavour.",
+            category: "Cold Coffee",
+            icon: "🍦"
+        }
+    ];
+
+
+    // ==========================================
+    // 2. PAGE NAVIGATION
+    // ==========================================
+
+    function showPage(pageName) {
+
+        document.querySelectorAll('.page').forEach(page => {
+            page.classList.remove('active');
+        });
+
+        document.querySelectorAll('.nav-item').forEach(button => {
+            button.classList.remove('active');
+        });
+
+        const selectedPage = document.getElementById(pageName);
+
+        if (!selectedPage) return;
+
+        selectedPage.classList.add('active');
+
+        const activeButton = document.querySelector(
+            `.nav-item[data-page="${pageName}"]`
+        );
+
+        if (activeButton) {
+            activeButton.classList.add('active');
+        }
+
+        const titles = {
+            dashboard: 'Dashboard',
+            menu: 'Coffee Menu',
+            barista: 'AI Barista',
+            favorites: 'My Favourites',
+            history: 'Recommendation History'
+        };
+
+        document.getElementById('pageTitle').textContent =
+            titles[pageName] || 'Café Aura';
+
+        if (pageName === 'history') {
+            loadHistory();
+        }
+
+        if (pageName === 'favorites') {
+            loadFavorites();
+            loadMenuFavorites();
+        }
+
+        if (pageName === 'dashboard') {
+            loadFavoriteCount();
+        }
+
+        if (pageName === 'menu') {
+            updateMenuFavoriteButtons();
+        }
+    }
+
+
+    document.querySelectorAll('.nav-item').forEach(button => {
+        button.addEventListener('click', () => {
+            showPage(button.dataset.page);
+        });
+    });
+
+
+    // ==========================================
+    // 3. AI COFFEE RECOMMENDATION
+    // ==========================================
+
+    document.getElementById('coffeeForm').addEventListener(
+        'submit',
+        async function(event) {
+
+            event.preventDefault();
+
+            const button = document.getElementById('brewButton');
+            const result = document.getElementById('result');
+            const text = document.getElementById('recommendationText');
+
+            const formData = new FormData(this);
+            const params = new URLSearchParams(formData);
+
+            button.disabled = true;
+            button.textContent = '☕ Brewing your coffee...';
+
+            result.style.display = 'none';
+
+            try {
+
+                const response = await fetch(
+                    '/coffee?' + params.toString()
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        'Could not generate coffee recommendation.'
+                    );
+                }
+
+                const data = await response.json();
+
+                currentCoffee = data;
+
+                text.textContent =
+                    data.recommendation || 'No recommendation returned.';
+
+                updateFavoriteButton();
+
+                result.style.display = 'block';
+
+                loadFavoriteCount();
+
+            } catch (error) {
+
+                alert(error.message);
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = '✨ Brew My Perfect Coffee';
+
+            }
+        }
+    );
+
+
+    // ==========================================
+    // 4. CURRENT AI FAVOURITE BUTTON
+    // ==========================================
+
+    function updateFavoriteButton() {
+
+        const button = document.getElementById('favoriteButton');
+
+        if (!currentCoffee || !button) return;
+
+        button.textContent = currentCoffee.favorite
+            ? '♥ Remove Favourite'
+            : '♡ Add to Favourites';
+    }
+
+
+    async function toggleCurrentFavorite() {
+
+    if (!currentCoffee || !currentCoffee.id) {
+        alert('Please generate a coffee recommendation first.');
+        return;
+    }
+
+    const button = document.getElementById('favoriteButton');
+
+    if (!button) {
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            `/coffee/${currentCoffee.id}/favorite`,
+            {
+                method: 'PUT'
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Could not update favourite.');
+        }
+
+        // Get the updated coffee recommendation
+        currentCoffee = await response.json();
+
+        // Update favourite button
+        updateFavoriteButton();
+
+        // Refresh dashboard favourite count
+        await loadFavoriteCount();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    } finally {
+
+        // Enable button again
+        button.disabled = false;
+
+        // Refresh button appearance
+        updateFavoriteButton();
+    }
+}
+
+    // ==========================================
+    // 5. MENU FAVOURITES - LOCAL STORAGE
+    // ==========================================
+
+    function getMenuFavorites() {
+
+        try {
+
+            const data = JSON.parse(
+                localStorage.getItem('cafeMenuFavorites') || '[]'
+            );
+
+            return Array.isArray(data) ? data : [];
+
+        } catch {
+
+            return [];
+
+        }
+    }
+
+
+    function toggleMenuFavorite(id) {
+
+        let favorites = getMenuFavorites();
+
+        if (favorites.includes(id)) {
+
+            favorites = favorites.filter(item => item !== id);
+
+        } else {
+
+            favorites.push(id);
+
+        }
+
+        localStorage.setItem(
+            'cafeMenuFavorites',
+            JSON.stringify(favorites)
+        );
+
+        updateMenuFavoriteButtons();
+
+        loadMenuFavorites();
+
+        loadFavoriteCount();
+    }
+
+
+    function updateMenuFavoriteButtons() {
+
+        const favorites = getMenuFavorites();
+
+        document.querySelectorAll('.menu-favorite').forEach(button => {
+
+            const id = Number(button.dataset.menuId);
+
+            const selected = favorites.includes(id);
+
+            button.textContent = selected ? '♥' : '♡';
+
+            button.classList.toggle('selected', selected);
+
+            button.setAttribute(
+                'aria-pressed',
+                String(selected)
+            );
+
+        });
+    }
+
+
+    // ==========================================
+    // 6. LOAD MENU FAVOURITES
+    // ==========================================
+
+    function loadMenuFavorites() {
+
+        const container = document.getElementById('menuFavoritesList');
+
+        if (!container) return;
+
+        const favorites = getMenuFavorites();
+
+        const selected = menuCoffees.filter(coffee =>
+            favorites.includes(coffee.id)
+        );
+
+        container.replaceChildren();
+
+        if (selected.length === 0) {
+
+            showEmptyState(
+                container,
+                '♡',
+                'No saved menu coffees yet',
+                'Visit Coffee Menu and tap the heart icon to save your favourites.'
+            );
+
+            return;
+        }
+
+        selected.forEach(coffee => {
+
+            const card = document.createElement('article');
+            card.className = 'collection-card';
+
+            const top = document.createElement('div');
+            top.className = 'collection-top';
+
+            const title = document.createElement('h3');
+            title.className = 'collection-title';
+            title.textContent = coffee.icon + ' ' + coffee.name;
+
+            const tag = document.createElement('span');
+            tag.className = 'collection-tag';
+            tag.textContent = coffee.category;
+
+            top.append(title, tag);
+
+            const description = document.createElement('p');
+            description.className = 'collection-description';
+            description.textContent = coffee.description;
+
+            const footer = document.createElement('div');
+            footer.className = 'collection-footer';
+
+            const remove = document.createElement('button');
+            remove.textContent = '♥ Remove Favourite';
+
+            remove.addEventListener('click', () => {
+                toggleMenuFavorite(coffee.id);
+            });
+
+            footer.append(remove);
+
+            card.append(top, description, footer);
+
+            container.append(card);
+
+        });
+    }
+
+
+    // ==========================================
+    // 7. LOAD AI FAVOURITES
+    // ==========================================
+
+    async function loadFavorites() {
+
+        const container = document.getElementById('favoritesList');
+
+        container.textContent = 'Loading favourites...';
+
+        try {
+
+            const response = await fetch('/coffee/favorites');
+
+            if (!response.ok) {
+                throw new Error('Could not load favourites.');
+            }
+
+            const data = await response.json();
+
+            renderCoffeeList(data, container, true);
+
+        } catch (error) {
+
+            showCollectionError(container, error.message);
+
+        }
+    }
+
+
+    // ==========================================
+    // 8. LOAD AI HISTORY
+    // ==========================================
+
+    async function loadHistory() {
+
+        const container = document.getElementById('historyList');
+
+        container.textContent = 'Loading history...';
+
+        try {
+
+            const response = await fetch('/coffee/history');
+
+            if (!response.ok) {
+                throw new Error('Could not load history.');
+            }
+
+            const data = await response.json();
+
+            renderCoffeeList(data, container, false);
+
+        } catch (error) {
+
+            showCollectionError(container, error.message);
+
+        }
+    }
+
+
+    // ==========================================
+    // 9. RENDER HISTORY AND AI FAVOURITES
+    // ==========================================
+
+    function renderCoffeeList(data, container, isFavoritePage) {
+
+        container.replaceChildren();
+
+        if (!Array.isArray(data) || data.length === 0) {
+
+            showEmptyState(
+                container,
+                isFavoritePage ? '♡' : '📜',
+                isFavoritePage
+                    ? 'No AI favourites yet'
+                    : 'No recommendations yet',
+                isFavoritePage
+                    ? 'Save a recommendation from your AI Barista.'
+                    : 'Your generated coffee recommendations will appear here.'
+            );
+
+            return;
+        }
+
+        data.forEach(coffee => {
+
+            const card = document.createElement('article');
+            card.className = 'collection-card';
+
+            // CARD HEADER
+
+            const top = document.createElement('div');
+            top.className = 'collection-top';
+
+            const title = document.createElement('h3');
+            title.className = 'collection-title';
+
+            title.textContent =
+                '☕ ' + (coffee.mood || 'Personalised') + ' Coffee';
+
+            const tag = document.createElement('span');
+            tag.className = 'collection-tag';
+
+            tag.textContent = coffee.favorite
+                ? '♥ Favourite'
+                : 'AI Recommendation';
+
+            top.append(title, tag);
+
+
+            // RECOMMENDATION
+
+            const description = document.createElement('p');
+
+            description.className = 'collection-description';
+
+            description.textContent =
+                coffee.recommendation || 'No description available.';
+
+
+            // PREFERENCES
+
+            const meta = document.createElement('div');
+
+            meta.className = 'collection-meta';
+
+            const temperature = document.createElement('span');
+            temperature.textContent =
+                '🌡 ' + (coffee.temperature || 'Not specified');
+
+            const sweetness = document.createElement('span');
+            sweetness.textContent =
+                '🍯 ' + (coffee.sweetness || 'Not specified');
+
+            const milk = document.createElement('span');
+            milk.textContent =
+                '🥛 ' + (coffee.milk || 'Not specified');
+
+            meta.append(temperature, sweetness, milk);
+
+
+            // FOOTER ACTIONS
+
+            const footer = document.createElement('div');
+
+            footer.className = 'collection-footer';
+
+            const favoriteButton = document.createElement('button');
+
+            favoriteButton.textContent = coffee.favorite
+                ? '♥ Remove Favourite'
+                : '♡ Add Favourite';
+
+            favoriteButton.addEventListener('click', () => {
+                toggleFavorite(coffee.id);
+            });
+
+            const deleteButton = document.createElement('button');
+
+            deleteButton.className = 'delete-action';
+
+            deleteButton.textContent = 'Delete';
+
+            deleteButton.addEventListener('click', () => {
+                deleteCoffee(coffee.id);
+            });
+
+            footer.append(favoriteButton, deleteButton);
+
+            card.append(top, description, meta, footer);
+
+            container.append(card);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // 10. EMPTY STATE
+    // ==========================================
+
+    function showEmptyState(container, icon, heading, message) {
+
+        const empty = document.createElement('div');
+
+        empty.className = 'empty-state';
+
+        const emptyIcon = document.createElement('div');
+        emptyIcon.className = 'empty-icon';
+        emptyIcon.textContent = icon;
+
+        const title = document.createElement('h3');
+        title.textContent = heading;
+
+        const description = document.createElement('p');
+        description.textContent = message;
+
+        empty.append(emptyIcon, title, description);
+
+        container.append(empty);
+    }
+
+
+    // ==========================================
+    // 11. ERROR MESSAGE
+    // ==========================================
+
+    function showCollectionError(container, message) {
+
+        container.replaceChildren();
+
+        const error = document.createElement('div');
+
+        error.className = 'empty-state';
+
+        error.textContent = message;
+
+        container.append(error);
+    }
+
+
+    // ==========================================
+    // 12. TOGGLE AI FAVOURITE
+    // ==========================================
+
+    async function toggleFavorite(id) {
+
+        try {
+
+            const response = await fetch(
+                `/coffee/${id}/favorite`,
+                { method: 'PUT' }
+            );
+
+            if (!response.ok) {
+                throw new Error('Could not update favourite.');
+            }
+
+            await Promise.all([
+                loadHistory(),
+                loadFavorites(),
+                loadFavoriteCount()
+            ]);
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+    }
+
+
+    // ==========================================
+    // 13. DELETE ONE RECOMMENDATION
+    // ==========================================
+
+    async function deleteCoffee(id) {
+
+        if (!confirm('Are you sure you want to delete this recommendation?')) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `/coffee/${id}`,
+                { method: 'DELETE' }
+            );
+
+            if (!response.ok) {
+                throw new Error('Could not delete recommendation.');
+            }
+
+            if (currentCoffee && currentCoffee.id === id) {
+                currentCoffee = null;
+
+                document.getElementById('result').style.display = 'none';
+            }
+
+            await Promise.all([
+                loadHistory(),
+                loadFavorites(),
+                loadFavoriteCount()
+            ]);
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+    }
+
+
+    // ==========================================
+    // 14. CLEAR COMPLETE HISTORY
+    // ==========================================
+
+    async function clearHistory() {
+
+        if (!confirm(
+            'Are you sure you want to clear all recommendation history?'
+        )) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch('/coffee/history');
+
+            if (!response.ok) {
+                throw new Error('Could not load history.');
+            }
+
+            const records = await response.json();
+
+            const results = await Promise.all(
+                records.map(coffee =>
+                    fetch(`/coffee/${coffee.id}`, {
+                        method: 'DELETE'
+                    })
+                )
+            );
+
+            if (results.some(result => !result.ok)) {
+                throw new Error('Some records could not be deleted.');
+            }
+
+            currentCoffee = null;
+
+            document.getElementById('result').style.display = 'none';
+
+            await Promise.all([
+                loadHistory(),
+                loadFavorites(),
+                loadFavoriteCount()
+            ]);
+
+            alert('Recommendation history cleared successfully.');
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+    }
+
+
+    // ==========================================
+    // 15. CLEAR ALL FAVOURITES
+    // ==========================================
+
+    async function clearAllFavorites() {
+
+        if (!confirm(
+            'Remove all menu and AI coffee favourites?'
+        )) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch('/coffee/favorites');
+
+            if (!response.ok) {
+                throw new Error('Could not load favourites.');
+            }
+
+            const records = await response.json();
+
+            const results = await Promise.all(
+                records.map(coffee =>
+                    fetch(`/coffee/${coffee.id}/favorite`, {
+                        method: 'PUT'
+                    })
+                )
+            );
+
+            if (results.some(result => !result.ok)) {
+                throw new Error('Some AI favourites could not be removed.');
+            }
+
+            // Clear menu favourites
+
+            localStorage.removeItem('cafeMenuFavorites');
+
+            // Update current recommendation if needed
+
+            if (currentCoffee) {
+
+                const matching = records.find(
+                    item => item.id === currentCoffee.id
+                );
+
+                if (matching) {
+                    currentCoffee = {
+                        ...currentCoffee,
+                        favorite: false
+                    };
+                }
+            }
+
+            updateFavoriteButton();
+
+            updateMenuFavoriteButtons();
+
+            await Promise.all([
+                loadFavorites(),
+                loadMenuFavorites(),
+                loadHistory(),
+                loadFavoriteCount()
+            ]);
+
+            alert('All favourites cleared successfully.');
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+    }
+
+
+    // ==========================================
+    // 16. UPDATE TOTAL FAVOURITE COUNT
+    // ==========================================
+
+    async function loadFavoriteCount() {
+
+        try {
+
+            const response = await fetch('/coffee/favorites');
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+
+            const aiCount = Array.isArray(data)
+                ? data.length
+                : 0;
+
+            const menuCount = getMenuFavorites().length;
+
+            document.getElementById('favoriteCount').textContent =
+                aiCount + menuCount;
+
+        } catch (error) {
+
+            console.error('Favourite count error:', error);
+
+        }
+    }
+
+
+    // ==========================================
+    // 17. INITIALIZE APPLICATION
+    // ==========================================
+
+    updateMenuFavoriteButtons();
+
+    loadFavoriteCount();
+
+</script>
+
+</body>
+</html>
